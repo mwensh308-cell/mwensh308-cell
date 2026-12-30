@@ -13,11 +13,11 @@ def m_asphalt(name, k=None, light=1., verge=False):
         R = g.n('SeparateColor', {0: g.img(TX + f'road{k}.png', uv, True, ext='EXTEND').outputs[0]}); Q = g.n('SeparateColor', {0: g.img(TX + f'roadb{k}.png', uv, True, ext='EXTEND').outputs[0]}); rub, tone, wht, jn, dust = R.outputs[0], R.outputs[1], R.outputs[2], Q.outputs[0], Q.outputs[1]
     else: rub, tone, wht, jn, dust = 0., .55, 0., 0., g.ramp(N.outputs[1], .35, .8, .1, .7)
     base = g.math('MULTIPLY', g.math('MULTIPLY', a, g.math('MULTIPLY_ADD', tone, 1.0, .50)), .215 * light); rb = g.math('MULTIPLY', rub, 1.35, clamp=True)
-    c = g.n('CombineColor', {0: base, 1: g.math('MULTIPLY', base, .985), 2: g.math('MULTIPLY', base, .955)}).outputs[0]; dk = g.math('MULTIPLY_ADD', a, .040, .010); c = g.mix(g.math('MULTIPLY', rb, .86), c, g.n('CombineColor', {0: dk, 1: dk, 2: g.math('MULTIPLY', dk, 1.03)}).outputs[0])
+    c = g.n('CombineColor', {0: base, 1: g.math('MULTIPLY', base, .985), 2: g.math('MULTIPLY', base, .955)}).outputs[0]; dk = g.math('MULTIPLY_ADD', a, .040, .010); c = g.mix(g.math('MULTIPLY', rb, .86), c, g.n('CombineColor', {0: dk, 1: dk, 2: g.math('MULTIPLY', dk, .93)}).outputs[0])
     c = g.mix(g.math('MULTIPLY', jn, .80), c, (.016, .016, .017)); c = g.mix(g.math('MULTIPLY', dust, .42), c, (.215, .185, .145)); pw = g.math('MULTIPLY', wht, g.ramp(A.outputs[1], .22, .46)); c = g.mix(g.math('MULTIPLY', pw, .92), c, (.62, .61, .57))
     r = g.math('ADD', A.outputs[2], -.02); r = g.lerp(rb, r, g.math('MULTIPLY_ADD', A.outputs[2], .42, .22)); r = g.lerp(jn, r, .38); r = g.lerp(pw, r, .55)
     h = g.math('MULTIPLY', A.outputs[1], g.lerp(rb, 1., .5)); b = g.bump(h, .0042, .85); b = g.bump(g.math('ADD', g.math('MULTIPLY', jn, -.5), g.math('MULTIPLY', N.outputs[2], .5)), .010, .5, b)
-    g.bsdf(Base_Color=c, Roughness=r, Normal=b, Specular_IOR_Level=.42); return g.m
+    g.bsdf(Base_Color=c, Roughness=r, Normal=b, Specular_IOR_Level=g.lerp(rb, .42, .20)); return g.m
 def grass_col(g, P):
     mp = lambda s, r=0.: g.n('Mapping', {'Vector': P, 'Scale': (1 / s, 1 / s, 0), 'Rotation': (0, 0, r)}).outputs[0]; N = g.n('SeparateColor', {0: g.img(TX + 'noise.png', mp(31, .4), True).outputs[0]}); N2 = g.n('SeparateColor', {0: g.img(TX + 'noise.png', mp(7.3, 1.1), True).outputs[0]})
     c = g.mix(.35, g.img(TX + 'grass.png', mp(2.5)).outputs[0], g.img(TX + 'grass.png', mp(6.1, .9)).outputs[0]); f = g.math('ADD', g.math('MULTIPLY', N.outputs[0], .65), g.math('MULTIPLY', N2.outputs[1], .35)); t = g.mix(g.ramp(f, .30, .70), (.74, .86, .50), (1.28, 1.08, .74)); return g.mix(1., c, t, 'MULTIPLY'), mp, N
@@ -188,7 +188,7 @@ def build():
     B.box(at(-37.4, 6.2, .10), (.12, 21.4, 12.6), (.30, .32, .34), y); B.box(at(-37.4, 12.1, .3), (.6, 22, .7), (.70, .70, .68), y)
     for q_ in np.arange(-47.6, -27, .9): B.box(at(q_, 6.2, .18), (.05, .07, 12.4), (.22, .235, .25), y)
     for h_ in (6.4, 10.0): Gm.box(at(-34.5, h_, .20), (.10, 9.6, 2.1), (1, 1, 1), y); B.box(at(-34.5, h_ - 1.15, .55), (.9, 10.4, .12), (.62, .62, .60), y); B.box(at(-34.5, h_ - .15, 1.0), (.05, 10.4, .05), (.62, .62, .62), y)
-    B.box(at(-43.8, 1.7, .22), (.10, 4.4, 3.4), (.06, .065, .075), y); B.box(at(-31.5, 1.6, .22), (.10, 3.2, 3.2), (.10, .16, .34), y)
+    B.box(at(-43.8, 1.7, .22), (.10, 4.4, 3.4), (.06, .065, .075), y); B.box(at(-31.5, 1.6, .22), (.10, 3.2, 3.2), (.20, .21, .22), y)
     B.out('pitbuilding', m_attr('panel', .55, .4, noise=.15, scale=.6), T_['build']); Gm.out('pitglass', gl, T_['build'])
     ps = r.uniform(-110, 330, 260); P = wallpts(ps, -29.2 + r.normal(0, .5, 260)); P[:, 2] = ip(ZR, ps) + 4.7; _, _, nn = frame(ps); crowd('terrace', P, np.arctan2(nn[:, 1], nn[:, 0]), np.ones(260, bool), 3); ps = np.r_[r.uniform(-110, 330, 46)]; P = wallpts(ps, -12.9 + r.normal(0, .25, 46)); crowd('wall', P, np.arctan2(frame(ps)[2][:, 1], frame(ps)[2][:, 0]), np.ones(46, bool), 2)
     B = Bag(); a, b = world(6., float(eL(6.)) + 2.4, 0), world(6., float(bR(6.)) - 1.2, 0); d = (b - a) / np.linalg.norm(b - a); f_ = np.r_[frame(6.)[1], 0]

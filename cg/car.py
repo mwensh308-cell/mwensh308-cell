@@ -48,7 +48,7 @@ def build(drv):
                  foam=MT.plain('foam', (.022, .022, .024), .85), suit=MT.plain('suit', (.035, .04, .06), .85), visor=MT.glass_dark(), mirror=MT.plain('mirror', (.8, .82, .85), .03, 1.), led=MT.plain('led', (.25, .008, .006), .25, 0, 1., .08, Emission_Color=(1, .03, .015), Emission_Strength=.6),
                  metal=MT.plain('metal', (.42, .41, .39), .30, 1.), glove=MT.plain('glove', (.05, .05, .055), .8), screen=MT.plain('screen', (.01, .01, .012), .15, 0, 1., .05, Emission_Color=(.1, .5, .35), Emission_Strength=.8))
     M['nut'] = MT.plain('nut_' + drv, hexlin(L['nut']), .3, .9, .5)
-    acc = MT.worn('accent_' + drv, hexlin(L['main'])); dark = MT.worn('dark_' + drv, hexlin(L['dark'])); flap = MT.worn('flap_' + drv, hexlin(L['main']), (.60, hexlin(L['dark']), (.62, .63, .62)))
+    acc = MT.worn('accent_' + drv, hexlin(L['main'])); dark = MT.worn('dark_' + drv, hexlin(L['dark']), None, .07); flap = MT.worn('flap_' + drv, hexlin(L['main']), (.60, hexlin(L['dark']), (.62, .63, .62)))
     PM = {}
     def painted(nm, loft, W, H):
         X, N = loft.texpos(W, H); PT.save(f'{drv}_{nm}', *PT.livery(drv, nm, X, N), TD); PM[nm] = MT.paint(f'paint_{drv}_{nm}', f'{drv}_{nm}'); return PM[nm]
@@ -69,7 +69,7 @@ def build(drv):
     cut(o_ch, [ck]); cut(o_re, [ck, cL, cR]); cut(o_ai, [cA])
     for c in (ck, cL, cR, cA): bpy.data.objects.remove(c)
     # inlet and cockpit rims
-    rim = np.c_[.235 + (cx - .235) * 1.012, cy * 1.012, .664 + .062 * np.clip((-.02 - cx) / .15, 0, 1)]; add('cockpit_rim', sweep(np.vstack([rim, rim[:1]]), .010, .010, seg=90, n=8), M['carbon'])
+    rim = np.c_[.235 + (cx - .235) * 1.012, cy * 1.012, .664 + .062 * np.clip((-.02 - cx) / .15, 0, 1)]; add('cockpit_rim', sweep(np.vstack([rim, rim[:1]]), .010, .010, seg=90, n=8), M['black'])
     def panel(nm, parts, pl, W, H):
         V, F, U = merge(parts); ms = []
         for sd in 'LR':
@@ -86,7 +86,7 @@ def build(drv):
     # -------- halo with fairing
     hz = lambda y: .905 - .10 * (abs(y) / .31) ** 2.2
     ring = [(-.27, .305, .690), (-.19, .312, .772), (-.02, .308, .842), (.20, .283, .893), (.42, .215, .921), (.565, .110, .932), (.600, 0, .934)]; ring = ring + [(x, -y, z) for x, y, z in ring[-2::-1]]
-    add('halo', merge([sweep(ring, .031, .0235, seg=110, n=22, power=2.5), sweep([(.60, 0, .930), (.665, 0, .865), (.735, 0, .765), (.80, 0, .645)], [.017, .012, .013, .022], [.040, .036, .042, .06], up=(1, 0, .6), seg=26, n=20)]), M['carbon'])
+    add('halo', merge([sweep(ring, .031, .0235, seg=110, n=22, power=2.5), sweep([(.60, 0, .930), (.665, 0, .865), (.735, 0, .765), (.80, 0, .645)], [.017, .012, .013, .022], [.040, .036, .042, .06], up=(1, 0, .6), seg=26, n=20)]), MT.carbon('halo_' + drv, .45, .40, (.017, .017, .018), .8))
     add('halo_trim', sweep([(p[0] + .004, p[1] * 1.004, p[2] + .0245) for p in ring[3:-3]], .009, .0022, seg=80, n=10), acc)
     # -------- driver
     PT.helmet_tex(drv, TD); PM['helmet'] = MT.paint('helmet_' + drv, 'helmet_' + drv, .035)
@@ -155,8 +155,8 @@ def build(drv):
     leg = lambda p, q, a=.040, b=.0085: sweep([p, q], a, b, seg=5, n=16)
     for s in (1, -1):
         m = lambda x, y, z: (x, s * y, z)
-        A += [leg(m(1.715, .66, .490), m(1.93, .165, .488)), leg(m(1.700, .66, .490), m(1.36, .225, .530)), leg(m(1.70, .66, .205), m(1.95, .155, .290)), leg(m(1.69, .66, .205), m(1.34, .225, .285)),
-              leg(m(1.67, .60, .235), m(1.60, .200, .545), .016, .012), leg(m(1.80, .66, .335), m(1.79, .170, .385), .030, .0085),
+        A += [leg(m(1.715, .66, .490), m(1.93, .105, .468)), leg(m(1.700, .66, .490), m(1.36, .170, .520)), leg(m(1.70, .66, .205), m(1.95, .115, .290)), leg(m(1.69, .66, .205), m(1.34, .185, .285)),
+              leg(m(1.67, .60, .235), m(1.60, .150, .530), .016, .012), leg(m(1.80, .66, .335), m(1.79, .140, .385), .030, .0085),
               leg(m(-1.70, .60, .490), m(-1.33, .20, .455)), leg(m(-1.70, .60, .490), m(-2.05, .12, .395)), leg(m(-1.70, .60, .205), m(-1.32, .28, .200)), leg(m(-1.70, .60, .205), m(-2.02, .13, .230)),
               leg(m(-1.62, .56, .24), m(-1.48, .19, .50), .016, .012), leg(m(-1.80, .60, .30), m(-1.98, .14, .30), .026, .008), leg(m(-1.70, .60, .355), m(-1.72, .14, .325), .030, .024)]
     add('susp', merge(A), M['carbon'])

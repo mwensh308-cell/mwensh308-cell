@@ -107,10 +107,10 @@ def camera(shot, t):
     if shot == 3:                                                    # 400 mm from beyond Turn 1
         base, tan, nor = frame(690.); pos = np.r_[base + tan * 184 + nor * 6.5, 0]; pos[2] = float(terrain_z(pos[:2])[0]) + 4.6
         lag = .05; aa, rr = ANT.at(t - lag), RUS.at(t - lag)
-        m = np.array([.5 * (aa['x'] + rr['x']), .5 * (aa['y'] + rr['y']), .5 * (aa['z'] + rr['z']) + .85])
+        m = np.array([.5 * (aa['x'] + rr['x']), .5 * (aa['y'] + rr['y']), .5 * (aa['z'] + rr['z']) + 1.9])
         R = look(pos, m, N(t, 21, .0006), N(t, 22, .00085, .35, 5, .9), N(t, 23, .00065, .35, 6, .9))
         d = np.linalg.norm(Rr - pos); hunt = 1 + .035 * np.exp(-((u - .10) / .07) ** 2) * np.sin(u * 60) + N(t, 24, .004, .5, 2)
-        return dict(pos=pos, R=R, lens=400, focus=d * hunt, fstop=5.6)
+        return dict(pos=pos, R=R, lens=400, focus=d * hunt, fstop=2.8)
     if shot == 4:                                                    # inside kerb, Turn 1
         pos = world(812., float(eR(812.)) - 2.15, .30, False)
         lag = .045; aa, rr = ANT.at(t - lag), RUS.at(t - lag); w = smooth((u - .45) / .4)
@@ -137,8 +137,8 @@ def camera(shot, t):
         R = look(pos, tg, N(t, 65, .012, .3, 2.5), N(t, 66, .0016, 2, 11, .5), N(t, 67, .0016, 2, 11, .5))
         return dict(pos=pos, R=R, lens=28, focus=np.linalg.norm(Rr - pos), fstop=5.6)
     if shot == 8:                                                    # hero, 85 mm. Camera time is film time / 3, so noise slows with it
-        pos = world(816., float(eL(816.)) + 3.1, 0, False); pos[2] += .72
-        lag = .02; aa, rr = ANT.at(t - lag), RUS.at(t - lag); m = np.array([.5 * (aa['x'] + rr['x']), .5 * (aa['y'] + rr['y']), .5 * (aa['z'] + rr['z']) + .50])
+        pos = world(827., float(eL(827.)) + 3.9, 0, False); pos[2] += .72
+        lag = .02; aa, rr = ANT.at(t - lag), RUS.at(t - lag); w = .5 + .14 * smooth((u - .70) / .3); m = np.array([w * aa['x'] + (1 - w) * rr['x'], w * aa['y'] + (1 - w) * rr['y'], .5 * (aa['z'] + rr['z']) + 1.02])
         R = look(pos, m, N(t, 71, .003), N(t, 72, .0022, .5, 8, .9), N(t, 73, .0016, .5, 8, .9))
         return dict(pos=pos, R=R, lens=85, focus=min(np.linalg.norm(Rr - pos), np.linalg.norm(A - pos)) - 1.2, fstop=2.8)
 

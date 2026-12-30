@@ -38,7 +38,7 @@ def livery(drv, part, P, N):
     if drv == 'ANT':                                                     # raked blades: diagonals that lean with speed
         k = x + 1.25 * (z - .3)
         if part == 'chassis':
-            dk = np.maximum(aa(.055 + .16 * np.clip((1.75 - x), 0, 1.2) - ay) * aa(N[..., 2] - .25, .02), aa(.33 - .06 * x - z))
+            dk = np.maximum(aa(.055 + .105 * ss(1.86, 1.76, x) + .16 * np.clip((1.45 - x), 0, 1.2) - ay) * aa(N[..., 2] - .25, .02), aa(.33 - .06 * x - z))
             for c, w in ((1.02, .05), (.88, .028), (.78, .014)): dk = np.maximum(dk, aa(w / 2 - np.abs(k - c)) * aa(z - .30))
         elif part == 'rear':
             dk = np.maximum(aa(-.86 - k), aa(.235 - z + .03 * x))
@@ -52,7 +52,7 @@ def livery(drv, part, P, N):
         if part == 'chassis':
             dk = np.maximum(aa(wave - .06 - z), aa(ay - (.065 + .10 * np.clip(2.1 - x, 0, 1)) + .0) * 0)
             dk = np.maximum(dk, aa(N[..., 2] - .55, .02) * aa(x - 1.36))
-            white = aa(.010 - np.abs(ay - .036)) * aa(N[..., 2] - .3, .02) * aa(x - 1.36)
+            white = aa(.010 - np.abs(ay - .036)) * aa(N[..., 2] - .3, .02) * aa(x - 1.80)
         elif part == 'rear':
             q = z - (.36 + .16 * ss(.3, -1.6, x)); dk = aa(-q)
             c = .032; gx, gz = (x / c) % 1 - .5, ((z + .5 * c * (np.floor(x / c) % 2)) / c) % 1 - .5; rr = np.hypot(gx, gz) * c
@@ -67,7 +67,7 @@ def livery(drv, part, P, N):
         nonlocal col
         a = (decal(P, mask, c, r, u, hh) * cond)[..., None]; col = col * (1 - a) + np.asarray(rgb, np.float32) * a
     if part == 'chassis':
-        put(num, (1.62, 0, 0), (0, -1, 0), (.97, 0, 0), .24, ac, N[..., 2] > .3)                                         # reads from the front camera
+        put(num, (1.62, 0, 0), (0, 1, 0), (-.97, 0, 0), .24, ac, N[..., 2] > .3)                                         # reads from the front camera
         for s in (1, -1): put(code, (1.12, 0, .485), (-s, 0, 0), (0, 0, 1), .072, ac if drv == 'RUS' else d, (N[..., 1] * s > .3))
         gap = np.maximum.reduce([line(x - 1.36, .0022), line(x - 2.30, .0016) * (z > .27), line(x - .92, .0014) * (z > .45)])
         for s in (1, -1): gap = np.maximum(gap, line(np.hypot(x - 1.05, y - s * .11) - .035, .0016) * (N[..., 2] > .6))

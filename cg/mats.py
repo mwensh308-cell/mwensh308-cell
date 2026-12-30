@@ -68,21 +68,22 @@ def paint(name, tex, flake=.10):
     return g.m
 def plain(name, rgb, rough=.5, metal=0., coat=0., coat_r=.05, **kw):
     g = G(name); g.bsdf(Base_Color=rgb, Roughness=rough, Metallic=metal, Coat_Weight=coat, Coat_Roughness=coat_r, **kw); return g.m
-def worn(name, rgb, two=None):
+def worn(name, rgb, two=None, amt=.30):
     """painted carbon with grime, wind-blown streaks and stone chips; two = (axis limit, colour) switches to a second tone inboard"""
     g = G(name); P = g.n('TexCoord').outputs['Object']; n = g.noise(P, 9, 6, .62); f = g.noise(g.n('Mapping', {'Vector': P, 'Scale': (6, 70, 70)}).outputs[0], 1., 4, .6); d = g.math('MULTIPLY_ADD', g.ramp(n, .42, .74), .45, g.math('MULTIPLY', g.ramp(f, .50, .80), .30)); v = g.n('TexVoronoi', {'Vector': P, 'Scale': 95}); ch = g.math('MULTIPLY', g.math('LESS_THAN', v.outputs[0], .10), g.math('GREATER_THAN', g.n('SeparateColor', {0: v.outputs[1]}).outputs[0], .80))
     c = rgb
     if two: y = g.math('ABSOLUTE', g.n('SeparateXYZ', {0: P}).outputs[1]); c = g.mix(g.math('GREATER_THAN', y, two[0]), two[1], rgb); c = g.mix(g.math('LESS_THAN', g.math('ABSOLUTE', g.math('SUBTRACT', y, two[0] - .018)), .0055), c, two[2])
-    c = g.mix(g.math('MULTIPLY', d, .30), c, (.17, .15, .125)); c = g.mix(ch, c, (.05, .05, .05)); g.bsdf(Base_Color=c, Metallic=.12, Roughness=g.lerp(d, .34, .6), Coat_Weight=g.lerp(d, 1., .45), Coat_Roughness=g.lerp(d, .03, .4), Coat_IOR=1.5); return g.m
+    if two: amt = g.lerp(g.math('GREATER_THAN', y, two[0]), .07, amt)
+    c = g.mix(g.math('MULTIPLY', d, amt), c, (.17, .15, .125)); c = g.mix(ch, c, (.05, .05, .05)); g.bsdf(Base_Color=c, Metallic=.12, Roughness=g.lerp(d, .34, .6), Coat_Weight=g.lerp(d, 1., .45), Coat_Roughness=g.lerp(d, .03, .4), Coat_IOR=1.5); return g.m
 def tyre():
     g = G('tyre'); uv = g.uv(); k = g.n('SeparateColor', {0: g.img(TEX + '/tyre_msk.png', uv, True).outputs[0]}); band = g.img(TEX + '/tyre_band.png', uv, True).outputs[0]
-    c = g.mix(band, g.n('CombineColor', {0: k.outputs[0], 1: g.math('MULTIPLY', k.outputs[0], .985), 2: g.math('MULTIPLY', k.outputs[0], .975)}), (.52, .51, .49))
+    c = g.mix(band, g.n('CombineColor', {0: k.outputs[0], 1: g.math('MULTIPLY', k.outputs[0], 1.0), 2: g.math('MULTIPLY', k.outputs[0], 1.02)}), (.52, .51, .49))
     c = g.mix(1., c, (.62, .62, .62), 'MULTIPLY'); g.bsdf(Base_Color=c, Roughness=k.outputs[1], Specular_IOR_Level=.38, Normal=g.bump(k.outputs[2], .0022, .8)); return g.m
 def disc():
     """carbon brake disc; object colour red channel drives heat 0..1"""
     g = G('disc'); heat = g.n('SeparateColor', {0: g.n('ObjectInfo').outputs['Color']}).outputs[0]; uv = g.uv(); v = g.n('SeparateXYZ', {0: uv}); r = v.outputs[1]
-    edge = g.ramp(g.noise(g.n('TexCoord').outputs['Object'], 40, 3), .3, .7, .72, 1.08); h = g.math('MULTIPLY', heat, edge); T = g.math('MULTIPLY_ADD', h, 520, 640)
-    e = g.math('MULTIPLY', g.math('POWER', h, 3.), 4.2)
+    edge = g.ramp(g.noise(g.n('TexCoord').outputs['Object'], 40, 3), .3, .7, .72, 1.08); h = g.math('MULTIPLY', heat, edge); T = g.math('MULTIPLY_ADD', h, 640, 720)
+    e = g.math('MULTIPLY', g.math('POWER', h, 3.), 3.6)
     g.bsdf(Base_Color=(.035, .034, .033), Roughness=.42, Metallic=.2, Emission_Color=g.n('Blackbody', {0: T}).outputs[0], Emission_Strength=e); return g.m
 def glass_dark(name='visor', tint=(.02, .022, .03)):
     g = G(name); g.bsdf(Base_Color=tint, Roughness=.08, Metallic=.65, Coat_Weight=1., Coat_Roughness=.012, Specular_IOR_Level=.8); return g.m
