@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+work/
+node_modules/
+# rebuilt by cg/car.py, cg/texenv.py, cg/clouds.py and cg/env.py (see cg/README.md)
+assets/car/tex/
+assets/car/*.blend
+assets/env/
+out/exr/
+out/frames/
+*.blend1
