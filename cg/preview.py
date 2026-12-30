@@ -1,4 +1,4 @@
-"""Block-car preview. usage: preview.py shot[,shot..] [step]"""
+"""Block-car preview. usage: preview.py shot[,shot..] [step [first [end]]]   (first/end: film frames, to split work over cores)"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bl import *; import shots as SH; from track import *
 sc = reset(); w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
@@ -49,9 +49,9 @@ cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.ob
 sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = 5; cy.use_adaptive_sampling = False; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_quality = 'FAST'; cy.max_bounces = 2; cy.diffuse_bounces = 1; cy.caustics_reflective = cy.caustics_refractive = False
 sc.render.use_persistent_data = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('TH', 1)); sc.render.resolution_x, sc.render.resolution_y = 960, 540; sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = -.3
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92; os.makedirs('work/prev', exist_ok=True)
-step = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+step = int(sys.argv[2]) if len(sys.argv) > 2 else 1; F0, F1 = (list(map(int, sys.argv[3:5])) + [0, 9999][len(sys.argv[3:5]):])
 for k in map(int, sys.argv[1].split(',')):
-    a, b = SH.SHOTS[k]; t0 = time.time()
+    a, b = SH.SHOTS[k]; a, b = max(a, F0), min(b, F1); t0 = time.time()
     for f in range(a, b, step):
         t = float(SH.data_time(f, k)); C = SH.camera(k, t); m = Matrix(C['R'].tolist()).to_4x4(); m.translation = C['pos'].tolist(); cam.matrix_world = m; cam.data.lens = C['lens']
         for c, e, W in cars:
@@ -59,4 +59,4 @@ for k in map(int, sys.argv[1].split(',')):
             for n, o in W.items():
                 p = np.array([o.location[0], o.location[1], 0]); wz = q['contact'][n] + SH.RW; base = q['z'] + (Rm @ p)[2]; o.location[2] = wz - base; o.rotation_euler = (0, q['spin'], q['steer'] if n[0] == 'F' else 0)
         sc.render.filepath = os.path.abspath(f'work/prev/f{f:04d}.jpg'); bpy.ops.render.render(write_still=True)
-    print('shot', k, 'done %.2f s/frame' % ((time.time() - t0) / len(range(a, b, step))), flush=True)
+    print('shot', k, 'done %.2f s/frame' % ((time.time() - t0) / max(1, len(range(a, b, step)))), flush=True)
